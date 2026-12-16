@@ -41,6 +41,18 @@ pytest -q
 
 **Optional online reverse-image check:** set `CT_VISION_API_KEY` (Google Cloud Vision).
 Without it, the fake-photo check works offline against earlier reports and known images.
+## Links (after starting the server on port 8000)
+
+| Page | URL | Who it's for |
+|---|---|---|
+| Home | http://localhost:8000/ | Landing page |
+| Citizen report | http://localhost:8000/report | Citizens: photo + GPS + note or voice |
+| Public map | http://localhost:8000/map | Everyone: open and closed issues |
+| Officer dashboard | http://localhost:8000/officer | Ward officers (any name + PIN `1234`; supervisor PIN `9999`) |
+| Health / model status | http://localhost:8000/api/health | Shows which AI models are loaded |
+| API docs (Swagger) | http://localhost:8000/docs | Try every endpoint in the browser |
+
+The priority queue and density heatmap are inside the officer dashboard, on the **Priority & heatmap** tab.
 # CivicTriage — civic issue triage that fights duplicates and fakes (PS-6)
 
 Citizens report a civic issue with **photo + GPS + a short note (typed or voice, any language)**.
