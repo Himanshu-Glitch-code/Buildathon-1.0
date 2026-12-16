@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ward officer dashboard — CivicTriage</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three/three.module.js",
+        "three/addons/": "/static/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CivicTriage</a>
+    <span style="opacity:.85">Ward officer</span>
+    <nav aria-label="Main">
+      <a href="/report">Report</a>
+      <a href="/map">Public map</a>
+      <a href="/officer" aria-current="page">Officer</a>
+    </nav>
+    <span id="session-info" class="session-info hidden"></span>
+    <button type="button" id="btn-logout" class="small secondary hidden">Log out</button>
+  </header>
+
+  <section id="login-view" class="container hidden" aria-labelledby="login-title">
+    <form id="login-form" class="card stack" style="max-width:420px;margin:2rem auto" novalidate>
+      <h2 id="login-title">🔐 Ward officer login</h2>
+      <p class="muted" id="login-hint">Sign in to see the queue, review reports and close tickets.</p>
+      <div id="login-msg" class="alert error hidden" role="alert"></div>
+      <label for="login-name">Your name</label>
+      <input id="login-name" type="text" autocomplete="name" placeholder="e.g. AE Ramesh" required>
+      <label for="login-pin">PIN</label>
+      <input id="login-pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <button type="submit" id="login-submit" class="big">Log in</button>
+    </form>
+  </section>
+
+  <div id="dash-view" class="hidden">
+
+  <section class="officer-header" aria-label="Dashboard settings and stats">
+    <div class="field">
+      <label for="ward-select">Ward</label>
+      <select id="ward-select"><option value="">All wards</option></select>
+    </div>
+    <div class="field">
+      <label for="officer-name">Officer name</label>
+      <input id="officer-name" type="text" placeholder="e.g. AE Ramesh" autocomplete="name">
+    </div>
+    <div class="tiles" id="tiles" aria-live="polite"></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Ticket lists">
+    <button role="tab" id="tab-queue" data-tab="queue" aria-selected="true">Queue <span class="count" id="count-queue">–</span></button>
+    <button role="tab" id="tab-priority" data-tab="priority" aria-selected="false">Priority &amp; heatmap</button>
+    <button role="tab" id="tab-review" data-tab="review" aria-selected="false">Review <span class="count" id="count-review">–</span></button>
+    <button role="tab" id="tab-approvals" data-tab="approvals" aria-selected="false" class="hidden">Approvals <span class="count" id="count-approvals">–</span></button>
+    <button role="tab" id="tab-resolved" data-tab="resolved" aria-selected="false">Resolved</button>
+    <button role="tab" id="tab-insights" data-tab="insights" aria-selected="false">Insights</button>
+    <span class="grow"></span>
+    <small class="muted" id="last-refresh" style="align-self:center;padding-right:1rem"></small>
+  </div>
+
+  <main class="officer-main" id="officer-main">
+    <div id="list-view">
+      <div id="list-error" class="alert error hidden" role="alert"></div>
+      <div class="table-wrap">
+        <table class="queue" aria-label="Tickets">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col"><span class="sr-only">Danger</span></th>
+              <th scope="col">Issue</th>
+              <th scope="col">Severity</th>
+              <th scope="col">Reports</th>
+              <th scope="col">Ward</th>
+              <th scope="col">Age</th>
+              <th scope="col">SLA</th>
+              <th scope="col">Status</th>
+              <th scope="col">Flags</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-rows"><tr><td colspan="10" class="empty"><span class="spinner"></span> Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="priority-view" class="hidden">
+      <div class="pri-grid">
+        <section class="card pri-card" aria-labelledby="pri-title">
+          <div class="row pri-head">
+            <h2 id="pri-title" class="grow">🚦 Priority list</h2>
+            <label for="pri-cat" class="inline-field">Category
+              <select id="pri-cat"><option value="all">All categories</option></select></label>
+          </div>
+          <p class="pri-formula muted" id="pri-formula"></p>
+          <div class="pri-key muted" aria-hidden="true">
+            <span><i class="p-danger"></i>danger</span><span><i class="p-severity"></i>severity</span>
+            <span><i class="p-crowd"></i>crowd</span><span><i class="p-sla"></i>SLA used</span>
+            <span><i class="p-trust"></i>trusted reporter</span><span><i class="p-trust-neg"></i>low-trust (subtracts)</span>
+          </div>
+          <div id="pri-error" class="alert error hidden" role="alert"></div>
+          <ol id="pri-list" class="pri-list" aria-label="Tickets in priority order"><li class="muted"><span class="spinner"></span> Loading…</li></ol>
+        </section>
+        <section class="card heat-card" aria-labelledby="heat-title">
+          <h2 id="heat-title">🔥 Density heatmap</h2>
+          <div class="row heat-controls" role="group" aria-label="Heatmap settings">
+            <label for="heat-scope" class="inline-field">Scope <select id="heat-scope"></select></label>
+            <label for="heat-metric" class="inline-field">Count <select id="heat-metric"></select></label>
+            <label for="heat-cell" class="inline-field">Cell <select id="heat-cell"></select></label>
+            <label for="heat-cat" class="inline-field">Category <select id="heat-cat"><option value="all">All categories</option></select></label>
+          </div>
+          <div id="heat-error" class="alert error hidden" role="alert"></div>
+          <div id="heat-map" class="heat-map" role="application" aria-label="Density heatmap of reports, white low to red high"></div>
+          <p id="heat-summary" class="muted heat-summary" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+    <aside class="detail hidden" id="detail" aria-label="Ticket detail"></aside>
+  </main>
+
+  <section id="insights" class="insights hidden" aria-label="Insights">
+    <div class="card">
+      <h2>🔮 Hotspot prediction</h2>
+      <p class="muted" style="margin-top:0">Where issues are likely next month, from report history (recency, season, repeat failures).</p>
+      <div class="row" style="margin-bottom:.6rem">
+        <label for="hs-month">Month <select id="hs-month" style="width:auto"></select></label>
+        <label for="hs-cat">Category <select id="hs-cat" style="width:auto"><option value="all">All categories</option></select></label>
+        <span id="hs-note" class="muted"></span>
+      </div>
+      <div id="hs-error" class="alert error hidden" role="alert"></div>
+      <div class="insights-grid">
+        <div id="hs-map" class="hs-map" role="application" aria-label="Map of predicted hotspots"></div>
+        <ol id="hs-list" class="hs-list" aria-label="Top predicted hotspots"></ol>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📊 Model quality (from officer feedback)</h2>
+      <p class="muted" style="margin-top:0">Every category change, split, merge, fake verdict and closure is ground truth for the AI.</p>
+      <div id="quality-error" class="alert error hidden" role="alert"></div>
+      <div id="quality"><p class="muted"><span class="spinner"></span> Loading…</p></div>
+    </div>
+  </section>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/static/officer.js"></script>
+</body>
+</html>

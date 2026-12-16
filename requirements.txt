@@ -1,0 +1,22 @@
+# Web
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+httpx>=0.27            # demo script + tests
+
+# Images / vision (no model needed)
+pillow>=10.3
+pillow-heif>=0.16      # iPhone HEIC uploads
+imagehash>=4.3
+numpy>=1.26
+opencv-python-headless>=4.9
+
+# Local AI (CPU). On Windows/macOS `pip install torch` is CPU-only; on Linux use
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.45,<5
+faster-whisper>=1.0
+scipy>=1.10           # bundle adjustment for multi-view 3D (optional: skipped if missing)
+
+# Tests
+pytest>=8

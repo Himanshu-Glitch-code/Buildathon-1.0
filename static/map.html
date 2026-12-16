@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public map — CivicTriage</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three/three.module.js",
+        "three/addons/": "/static/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CivicTriage</a>
+    <nav aria-label="Main">
+      <a href="/report">Report</a>
+      <a href="/map" aria-current="page">Public map</a>
+      <a href="/officer">Officer</a>
+    </nav>
+  </header>
+
+  <div class="map-layout">
+    <div class="toolbar" role="region" aria-label="Map filters">
+      <label for="status-filter">Show
+        <select id="status-filter">
+          <option value="active">Active issues</option>
+          <option value="all">All</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </label>
+      <span id="cat-filters" class="row" role="group" aria-label="Categories"></span>
+      <span class="hs-controls" role="group" aria-label="Predicted hotspots">
+        <label><input type="checkbox" id="hs-toggle"> 🔮 Predicted hotspots</label>
+        <select id="hs-month" aria-label="Hotspot month" disabled></select>
+        <select id="hs-cat" aria-label="Hotspot category" disabled><option value="all">All categories</option></select>
+        <span id="hs-note" class="muted"></span>
+      </span>
+      <span class="heat-toggle-group" role="group" aria-label="Density heatmap">
+        <label><input type="checkbox" id="heat-toggle"> 🔥 Density heatmap</label>
+        <select id="heat-scope" aria-label="Heatmap scope" disabled></select>
+        <select id="heat-metric" aria-label="Heatmap count" disabled></select>
+        <select id="heat-cell" aria-label="Heatmap cell size" disabled></select>
+      </span>
+      <button type="button" id="pri-toggle" class="small secondary" aria-expanded="false" aria-controls="pri-panel">🚦 Priority list</button>
+      <span class="statsbar grow" id="stats" aria-live="polite"></span>
+      <a class="btn small" href="/report" style="min-height:34px;padding:.3rem .8rem">+ Report</a>
+    </div>
+    <div class="map-wrap">
+      <div id="map" role="application" aria-label="Map of reported civic issues"></div>
+      <aside id="pri-panel" class="pri-panel hidden" aria-labelledby="pri-panel-title">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 id="pri-panel-title">🚦 Priority list</h2>
+          <button type="button" id="pri-close" class="ghost small" aria-label="Close priority list">✕</button>
+        </div>
+        <p class="muted" style="font-size:.75rem;margin:.2rem 0 .4rem">What the city fixes first: danger to life, then severity, crowd size and time left. Darker red = higher priority.</p>
+        <div id="pri-error" class="alert error hidden" role="alert"></div>
+        <ol id="pri-list" class="pri-list" aria-label="Top 10 issues by priority"></ol>
+      </aside>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/static/map.js"></script>
+</body>
+</html>

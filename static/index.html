@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicTriage — civic issues, without the duplicates and fakes</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CivicTriage</a>
+    <nav aria-label="Main">
+      <a href="/report">Report</a>
+      <a href="/map">Public map</a>
+      <a href="/officer">Officer</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>CivicTriage</h1>
+      <p>One photo, one pin, one note in any language. We merge the 40 duplicate reports into one ticket,
+        flag recycled or downloaded photos, and push danger-to-life issues to the top of the ward officer's queue.</p>
+    </section>
+
+    <div class="big-links">
+      <a class="big-link" href="/report">
+        <div class="emoji" aria-hidden="true">📸</div>
+        <h2>Report an issue</h2>
+        <p class="muted">Photo + GPS + a short text or voice note. Works on any phone browser.</p>
+      </a>
+      <a class="big-link" href="/map">
+        <div class="emoji" aria-hidden="true">🗺️</div>
+        <h2>Public map</h2>
+        <p class="muted">Every verified ticket in the city, its report count, status and SLA.</p>
+      </a>
+      <a class="big-link" href="/officer">
+        <div class="emoji" aria-hidden="true">🧑‍💼</div>
+        <h2>Ward officer dashboard</h2>
+        <p class="muted">Priority queue, SLA timers, fake-photo review, before/after closure.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="health" id="health" aria-live="polite">Checking local AI models…</footer>
+
+  <script type="module">
+    import { api, escapeHtml } from '/static/common.js';
+    const el = document.getElementById('health');
+    try {
+      const h = await api('/api/health');
+      const models = Object.entries(h.models || {})
+        .map(([k, v]) => `${escapeHtml(k)}: <code>${escapeHtml(v)}</code>`).join(' · ');
+      const c = h.counts || {};
+      el.innerHTML = `Local AI — ${models || 'no model info'}<br>` +
+        `${c.tickets ?? 0} tickets · ${c.reports ?? 0} reports`;
+    } catch (e) {
+      el.textContent = 'Server health unavailable: ' + e.message;
+    }
+  </script>
+</body>
+</html>

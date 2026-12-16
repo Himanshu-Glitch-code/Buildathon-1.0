@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report an issue — CivicTriage</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three/three.module.js",
+        "three/addons/": "/static/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">CivicTriage</a>
+    <nav aria-label="Main">
+      <a href="/report" aria-current="page">Report</a>
+      <a href="/map">Public map</a>
+      <a href="/officer">Officer</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="row my-bar">
+      <span class="muted grow" style="font-size:.85rem">Reported something before? See its status, the after photo, and challenge a closure.</span>
+      <button type="button" id="btn-my" class="small secondary" aria-expanded="false" aria-controls="my-reports">📋 My reports</button>
+    </div>
+    <section id="my-reports" class="card hidden" aria-labelledby="my-title" aria-live="polite">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="my-title">📋 My reports</h2>
+        <button type="button" id="btn-my-close" class="ghost small" aria-label="Close my reports">✕</button>
+      </div>
+      <div id="my-body"><p class="muted"><span class="spinner"></span> Loading…</p></div>
+    </section>
+
+    <form id="report-form" novalidate>
+      <!-- Step 1: photo -->
+      <section class="card" aria-labelledby="h-photo">
+        <h2 id="h-photo"><span class="step-num">1</span> Photo of the problem</h2>
+        <div id="camera-unavailable" class="alert info hidden">
+          Live camera needs HTTPS or localhost. You can still choose a photo from your gallery.
+        </div>
+        <div class="row" id="photo-buttons">
+          <button type="button" id="btn-camera" class="grow">📷 Open camera</button>
+          <button type="button" id="btn-gallery" class="secondary grow">🖼️ Choose from gallery</button>
+          <input id="file-input" class="sr-only" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+        </div>
+        <div id="camera-panel" class="stack hidden">
+          <div class="camera-box"><video id="video" playsinline muted autoplay aria-label="Live camera preview"></video></div>
+          <div class="row">
+            <button type="button" id="btn-capture" class="grow">⏺ Capture</button>
+            <button type="button" id="btn-camera-cancel" class="secondary">Cancel</button>
+          </div>
+        </div>
+        <div id="photo-preview" class="stack hidden">
+          <img id="preview-img" class="preview" alt="Selected photo preview">
+          <div class="row">
+            <small class="muted grow" id="photo-meta"></small>
+            <button type="button" id="btn-photo-clear" class="small secondary">Retake / change</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: location -->
+      <section class="card" aria-labelledby="h-loc">
+        <h2 id="h-loc"><span class="step-num">2</span> Location</h2>
+        <p id="gps-status" class="muted" aria-live="polite">Getting your GPS location…</p>
+        <div id="minimap" class="minimap" role="application" aria-label="Map: drag the pin to the exact spot"></div>
+        <div class="row" style="margin-top:.5rem">
+          <small class="muted grow">Drag the pin (or tap the map) if it is not exactly on the problem.</small>
+          <button type="button" id="btn-gps" class="small secondary">📍 Use my GPS again</button>
+        </div>
+      </section>
+
+      <!-- Step 3: note -->
+      <section class="card" aria-labelledby="h-note">
+        <h2 id="h-note"><span class="step-num">3</span> <span>Short note <small class="muted">(optional, any language)</small></span></h2>
+        <label for="note" class="sr-only">Note</label>
+        <textarea id="note" maxlength="500" placeholder="Describe in any language — e.g. 'गहरा गड्ढा, बाइक फिसल गई'"></textarea>
+        <div class="row" style="margin-top:.5rem">
+          <button type="button" id="btn-rec" class="secondary">🎙️ Record voice note</button>
+          <span id="rec-status" class="muted" aria-live="polite"></span>
+        </div>
+        <div id="voice-preview" class="row hidden" style="margin-top:.5rem">
+          <audio id="voice-audio" controls class="grow"></audio>
+          <button type="button" id="btn-voice-del" class="small secondary">Delete</button>
+        </div>
+        <div id="rec-unavailable" class="alert info hidden">Voice recording is not supported in this browser — type your note instead.</div>
+      </section>
+
+      <div id="form-error" class="alert error hidden" role="alert"></div>
+      <button type="submit" id="btn-submit" class="big">Submit report</button>
+      <p class="muted" style="font-size:.8rem;text-align:center">Your photo is checked on our own server; GPS and camera metadata are used only to verify the report and are stripped from public images.</p>
+    </form>
+
+    <section id="result" class="hidden" aria-live="polite"></section>
+  </main>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/static/report.js"></script>
+</body>
+</html>
