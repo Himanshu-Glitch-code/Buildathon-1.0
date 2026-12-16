@@ -1,3 +1,46 @@
+## Getting started
+
+**Requirements:** Python 3.10+ and Git. About 1.5 GB of free disk for the AI models (one-time download).
+
+```bash
+# 1. Download the code
+git clone https://github.com/Himanshu-Glitch-code/Buildathon-1.0.git
+cd Buildathon-1.0
+```
+If the project is inside a subfolder, `cd` into the folder that contains `requirements.txt`.
+
+```bash
+# 2. Create and activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. One-time model download (about 1.3 GB, needs internet)
+python scripts/download_models.py
+
+# 5. Start the server
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Open in your browser:
+- Citizen report: http://localhost:8000/report
+- Public map: http://localhost:8000/map
+- Officer dashboard: http://localhost:8000/officer (any name + PIN `1234`; supervisor PIN `9999`)
+- Model status: http://localhost:8000/api/health
+
+**Optional demo data:** `python scripts/demo_seed.py --help`
+
+**Run the tests (no models or internet needed):**
+```bash
+pytest -q
+```
+39 tests, all passing.
+
+**Optional online reverse-image check:** set `CT_VISION_API_KEY` (Google Cloud Vision).
+Without it, the fake-photo check works offline against earlier reports and known images.
 # CivicTriage — civic issue triage that fights duplicates and fakes (PS-6)
 
 Citizens report a civic issue with **photo + GPS + a short note (typed or voice, any language)**.
