@@ -223,7 +223,7 @@ category comes from the note only and is marked "AI not sure".
 ```bash
 pytest -q
 ```
-38 tests, run with every neural model switched off (no downloads). Dedup: same scene from another angle
+39 tests, run with every neural model switched off (no downloads). Dedup: same scene from another angle
 merges 30 m apart; two potholes 35 m apart are not merged; a different category is never merged; an
 85 m flood chains into one ticket. Plus: danger-first queue, recycled and EXIF-mismatched photos, officer
 workflow, merge/split, auth, single-use capture tokens, rate limits, trust (fakes lower it; one phone counts
