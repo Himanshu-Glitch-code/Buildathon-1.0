@@ -53,6 +53,7 @@ Without it, the fake-photo check works offline against earlier reports and known
 | API docs (Swagger) | http://localhost:8000/docs | Try every endpoint in the browser |
 
 The priority queue and density heatmap are inside the officer dashboard, on the **Priority & heatmap** tab.
+**🎥 Demo video (2 min):** [Watch on Google Drive](https://drive.google.com/file/d/1VHe5YFwziP5VHevHqIH4BY6bHe7RBXiO/view?usp=drive_link)
 # CivicTriage — civic issue triage that fights duplicates and fakes (PS-6)
 
 Citizens report a civic issue with **photo + GPS + a short note (typed or voice, any language)**.
